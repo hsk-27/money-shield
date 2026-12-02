@@ -27,3 +27,7 @@ python-risk-engine/__pycache__/
 .venv/
 venv/
 ENV/
+
+# Jupyter & Analytics Outputs
+.ipynb_checkpoints/
+analytics/output/

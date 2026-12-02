@@ -35,7 +35,20 @@ def run_tests():
     assert res2["risk_score"] >= 0.70, f"Expected >= 0.70, got {res2['risk_score']}"
     assert "HIGH_RISK_SHELL_DESTINATION" in res2["triggered_factors"]
 
-    print("ALL PYTHON RISK DETECTOR TESTS PASSED (2/2)!")
+    # Case 3: Sample-moment Z-score using historical_amounts (Flagged for review)
+    review_payload = {
+        "amount": 220.00,
+        "historical_amounts": [45.0, 52.0, 48.0, 55.0, 50.0],
+        "recent_velocity": 3,
+        "recipient_type": "PERSONAL",
+        "ip_risk_flag": False
+    }
+    res3 = detector.evaluate(review_payload)
+    print("Test 3 (Sample-Moment Outlier):", res3)
+    assert res3["risk_level"] == "CRITICAL", f"Expected CRITICAL, got {res3['risk_level']}"
+    assert res3["z_score"] > 2.85, f"Expected Z-score > 2.85, got {res3['z_score']}"
+
+    print("ALL PYTHON RISK DETECTOR TESTS PASSED (3/3)!")
 
 if __name__ == '__main__':
     run_tests()

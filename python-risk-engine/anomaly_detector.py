@@ -21,6 +21,7 @@ class AnomalyDetector:
     def evaluate(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         amount = float(payload.get("amount", 0.0))
         baseline_avg = float(payload.get("baseline_avg", 100.0))
+        historical_amounts = payload.get("historical_amounts")
         recent_velocity = int(payload.get("recent_velocity", 0)) # transactions in last 5 min
         recipient_type = payload.get("recipient_type", "PERSONAL")
         ip_risk_flag = bool(payload.get("ip_risk_flag", False))
@@ -29,10 +30,18 @@ class AnomalyDetector:
         score_components = []
 
         # 1. Z-Score Amount Outlier Calculation
+        valid_history = [float(x) for x in historical_amounts if float(x) > 0] if isinstance(historical_amounts, list) else []
+        if valid_history:
+            baseline_avg = sum(valid_history) / len(valid_history)
+
         if baseline_avg <= 0:
             baseline_avg = 100.0
-        
-        estimated_std_dev = max(baseline_avg * self.default_std_dev_ratio, 10.0)
+
+        if len(valid_history) >= 2:
+            variance = sum((x - baseline_avg) ** 2 for x in valid_history) / (len(valid_history) - 1)
+            estimated_std_dev = max(math.sqrt(variance), 10.0)
+        else:
+            estimated_std_dev = max(baseline_avg * self.default_std_dev_ratio, 10.0)
         z_score = (amount - baseline_avg) / estimated_std_dev
 
         if z_score >= self.critical_zscore_threshold:

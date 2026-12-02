@@ -1,8 +1,8 @@
 # Money-Shield — Transaction & Fraud Risk Engine
 
-Money-Shield is a distributed transaction processing and fraud detection engine built with a **Java 23** backend, a **Python** statistical anomaly microservice, an embedded **ACID SQL** ledger (H2), and a real-time web dashboard.
+Developed under the **VOIS for Tech (Vodafone Idea Foundation)** Data Science & Analytics track, **Money-Shield** is a transaction processing, exploratory analytics, and fraud risk engine built with a **Python** data science & anomaly-scoring layer, a **Java 23** backend, an embedded **ACID SQL** ledger (H2), Linux/Windows automation scripts, and a real-time web dashboard.
 
-It combines rate limiting, directed graph cycle detection, multi-variate statistical scoring, and double-entry SQL transactions to evaluate payments in real time.
+It combines exploratory data analysis, multi-variate statistical scoring, rate limiting, directed graph cycle detection, and double-entry SQL transactions to evaluate and audit payments in real time.
 
 ---
 
@@ -57,11 +57,26 @@ Every incoming `POST /api/transactions` request passes through three layers:
 
 3. **Statistical Anomaly Microservice** (`python-risk-engine/anomaly_detector.py`)
    - Evaluates transaction features over HTTP (`POST /api/score` on port `5050`):
-     - **Amount Z-Score**: $Z = \frac{\text{amount} - \mu_{\text{baseline}}}{\sigma_{\text{est}}}$ against the sender's historical baseline.
+     - **Amount Z-Score**: $Z = \frac{\text{amount} - \mu_{\text{baseline}}}{\sigma_{\text{est}}}$ computed from historical transaction samples when provided (`historical_amounts`) or the sender's baseline average.
      - **Velocity Bursts**: Flags accounts with high transaction counts in the last 5 minutes.
      - **Destination Risk**: Applies elevated weighting for `SHELL_CORP` destinations.
      - **IP Anomaly**: Flags unrecognized foreign IP signatures.
    - Outputs a normalized risk score in `[0.01, 0.99]`, a risk level (`LOW`, `ELEVATED`, `CRITICAL`), triggered factors, and a verdict (`APPROVE`, `FLAG_FOR_REVIEW`, `BLOCK_RECOMMENDED`).
+
+---
+
+## Data Science & Exploratory Analytics (`analytics/`)
+
+[`analytics/transaction_eda.py`](analytics/transaction_eda.py) and [`analytics/fraud_eda_notebook.ipynb`](analytics/fraud_eda_notebook.ipynb) provide a reproducible Pandas, NumPy, Matplotlib/Seaborn, and Scikit-Learn workflow matching the SQL schema:
+
+- **Exploratory Data Analysis**: Summarizes transaction counts, mean/median/95th-percentile amounts, and fraud prevalence across `MERCHANT`, `PERSONAL`, and `SHELL_CORP` accounts, and exports distribution plots via `--save-plots`.
+- **Holdout Model Benchmarking (25% Stratified Split, `n=1200`)**:
+
+| Model / Scorer | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `AnomalyDetector` (`threshold >= 0.40`) | 0.9533 | 0.8286 | 0.9667 | 0.8923 | 0.9955 |
+| `LogisticRegression` (baseline) | 0.9833 | 1.0000 | 0.9167 | 0.9565 | 0.9990 |
+| `IsolationForest` (unsupervised) | 0.9367 | 0.8727 | 0.8000 | 0.8348 | 0.9892 |
 
 ---
 
@@ -107,6 +122,10 @@ The schema in [`sql/schema.sql`](sql/schema.sql) is compatible with H2 2.2+ (Pos
 
 ```
 money-shield/
+├── analytics/
+│   ├── fraud_eda_notebook.ipynb    # Interactive EDA, plots & model comparison notebook
+│   ├── requirements.txt            # Data science stack (pandas, numpy, scikit-learn, seaborn)
+│   └── transaction_eda.py          # Reproducible EDA & holdout benchmarking script
 ├── dashboard/
 │   └── index.html                  # Real-time monitoring & attack simulation UI
 ├── java-backend/
@@ -126,6 +145,7 @@ money-shield/
 │   ├── schema.sql                  # Relational schema & indexes
 │   ├── seed.sql                    # Initial accounts, merchants, and baseline data
 │   └── analytics_queries.sql       # Window function & CTE fraud analytics queries
+├── run.sh                          # Linux / macOS 1-click launcher
 ├── run.ps1                         # PowerShell 1-click launcher
 ├── run.bat                         # Windows Batch 1-click launcher
 └── LICENSE                         # MIT License
@@ -141,6 +161,13 @@ money-shield/
 - **Apache Maven 3.9+**
 - **Python 3.9+** (uses standard library only — no `pip install` required)
 
+### Quick Start (Linux / macOS)
+
+```bash
+chmod +x run.sh
+./run.sh
+```
+
 ### Quick Start (Windows)
 
 Run via PowerShell:
@@ -149,7 +176,7 @@ Run via PowerShell:
 .\run.ps1
 ```
 
-Or double-click `run.bat`. Both scripts start the Python risk microservice on port `5050`, compile and launch the Java backend on port `8080`, and open `http://localhost:8080` in your browser.
+Or double-click `run.bat`. All launchers start the Python risk microservice on port `5050`, compile and start the Java backend on port `8080`, and serve the dashboard at `http://localhost:8080`.
 
 ### Manual Start (Cross-Platform)
 
@@ -169,12 +196,19 @@ Or double-click `run.bat`. Both scripts start the Python risk microservice on po
 
 ---
 
-## Running Tests
+## Running Tests & Analytics
 
-Run the Python anomaly detector tests:
+Run the Python anomaly detector unit tests:
 
 ```bash
 python python-risk-engine/test_inference.py
+```
+
+Run the exploratory data analysis and model benchmark pipeline (requires `analytics/requirements.txt`):
+
+```bash
+pip install -r analytics/requirements.txt
+python analytics/transaction_eda.py --save-plots
 ```
 
 ---
