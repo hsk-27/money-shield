@@ -3,12 +3,12 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.monerosheild</groupId>
-    <artifactId>monero-sheild</artifactId>
+    <groupId>com.moneyshield</groupId>
+    <artifactId>money-shield</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
-    <name>Monero-Sheild Transaction &amp; Fraud Risk Engine</name>
+    <name>Money-Shield Transaction &amp; Fraud Risk Engine</name>
 
     <properties>
         <maven.compiler.source>23</maven.compiler.source>
@@ -48,7 +48,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.2.0</version>
                 <configuration>
-                    <mainClass>com.monerosheild.MoneroSheildApplication</mainClass>
+                    <mainClass>com.moneyshield.MoneyShieldApplication</mainClass>
                 </configuration>
             </plugin>
         </plugins>

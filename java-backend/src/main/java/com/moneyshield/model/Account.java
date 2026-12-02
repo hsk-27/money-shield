@@ -1,4 +1,4 @@
-package com.monerosheild.model;
+package com.moneyshield.model;
 
 import java.math.BigDecimal;
 

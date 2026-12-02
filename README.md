@@ -1,6 +1,6 @@
-# Monero-Sheild — Transaction & Fraud Risk Engine
+# Money-Shield — Transaction & Fraud Risk Engine
 
-Monero-Sheild is a distributed transaction processing and fraud detection engine built with a **Java 23** backend, a **Python** statistical anomaly microservice, an embedded **ACID SQL** ledger (H2), and a real-time web dashboard.
+Money-Shield is a distributed transaction processing and fraud detection engine built with a **Java 23** backend, a **Python** statistical anomaly microservice, an embedded **ACID SQL** ledger (H2), and a real-time web dashboard.
 
 It combines rate limiting, directed graph cycle detection, multi-variate statistical scoring, and double-entry SQL transactions to evaluate payments in real time.
 
@@ -45,11 +45,11 @@ The Java HTTP server (`com.sun.net.httpserver.HttpServer`) uses **Java Virtual T
 
 Every incoming `POST /api/transactions` request passes through three layers:
 
-1. **Token Bucket Rate Limiter** (`com.monerosheild.algorithm.TokenBucketRateLimiter`)
+1. **Token Bucket Rate Limiter** (`com.moneyshield.algorithm.TokenBucketRateLimiter`)
    - Each sender account is assigned a token bucket with a capacity of `5.0` tokens and a refill rate of `1.5` tokens/sec.
    - Rapid bursts (e.g., automated card-testing or credential-stuffing traffic) exhaust the bucket and are rejected with `HTTP 429` (`REJECT_RATE_LIMIT`) before reaching the database.
 
-2. **Money Mule Cycle Detection** (`com.monerosheild.algorithm.MoneyMuleGraphDetector`)
+2. **Money Mule Cycle Detection** (`com.moneyshield.algorithm.MoneyMuleGraphDetector`)
    - Models account-to-account transfers as a directed graph $G = (V, E)$.
    - Runs a **3-color Depth-First Search** (`WHITE`, `GRAY`, `BLACK`) to detect directed back-edges before committing a transfer.
    - If adding `(sender, recipient)` forms a cycle (e.g., `A -> B -> C -> A`), the engine reconstructs the ring path and blocks the transaction with `HTTP 403` (`REJECT_FRAUD`).
@@ -106,13 +106,13 @@ The schema in [`sql/schema.sql`](sql/schema.sql) is compatible with H2 2.2+ (Pos
 ## Project Structure
 
 ```
-monero-sheild/
+money-shield/
 ├── dashboard/
 │   └── index.html                  # Real-time monitoring & attack simulation UI
 ├── java-backend/
 │   ├── pom.xml                     # Maven config (Java 23, H2 2.2.224, org.json)
-│   └── src/main/java/com/monerosheild/
-│       ├── MoneroSheildApplication.java   # Server entry point & Virtual Thread executor
+│   └── src/main/java/com/moneyshield/
+│       ├── MoneyShieldApplication.java   # Server entry point & Virtual Thread executor
 │       ├── algorithm/              # TokenBucketRateLimiter, MoneyMuleGraphDetector
 │       ├── controller/             # TransactionController (HTTP routing & static UI)
 │       ├── model/                  # Account, Transaction, RiskScoreResult
@@ -162,7 +162,7 @@ Or double-click `run.bat`. Both scripts start the Python risk microservice on po
 2. **Start the Java Backend** (in a separate terminal):
    ```bash
    cd java-backend
-   mvn compile exec:java -Dexec.mainClass="com.monerosheild.MoneroSheildApplication"
+   mvn compile exec:java -Dexec.mainClass="com.moneyshield.MoneyShieldApplication"
    ```
 
 3. Open `http://localhost:8080` in your browser.

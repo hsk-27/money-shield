@@ -1,4 +1,4 @@
-package com.monerosheild.repository;
+package com.moneyshield.repository;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -12,8 +12,8 @@ import java.sql.Statement;
 
 public class DatabaseConnection {
 
-    // Persistent embedded H2 database located in ./data/monero_sheild_db
-    private static final String DB_URL = "jdbc:h2:./data/monero_sheild_db;DB_CLOSE_DELAY=-1;MODE=PostgreSQL";
+    // Persistent embedded H2 database located in ./data/money_shield_db
+    private static final String DB_URL = "jdbc:h2:./data/money_shield_db;DB_CLOSE_DELAY=-1;MODE=PostgreSQL";
     private static final String DB_USER = "sa";
     private static final String DB_PASS = "";
 
@@ -54,13 +54,13 @@ public class DatabaseConnection {
                             }
                         }
                     }
-                    System.out.println("[Monero-Sheild-DB] Database initialized and seeded successfully.");
+                    System.out.println("[Money-Shield-DB] Database initialized and seeded successfully.");
                 } else {
-                    System.out.println("[Monero-Sheild-DB] Database connected with existing transaction records.");
+                    System.out.println("[Money-Shield-DB] Database connected with existing transaction records.");
                 }
             }
         } catch (Exception e) {
-            System.err.println("[Monero-Sheild-DB] Error initializing database: " + e.getMessage());
+            System.err.println("[Money-Shield-DB] Error initializing database: " + e.getMessage());
             e.printStackTrace();
         }
     }

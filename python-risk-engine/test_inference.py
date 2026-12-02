@@ -1,5 +1,5 @@
 # ============================================================================
-# MONERO-SHEILD PYTHON ENGINE TEST SUITE
+# MONEY-SHIELD PYTHON ENGINE TEST SUITE
 # ============================================================================
 
 from anomaly_detector import AnomalyDetector

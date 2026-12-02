@@ -1,5 +1,5 @@
 # ============================================================================
-# MONERO-SHEILD PYTHON RISK ENGINE - STATISTICAL & BEHAVIORAL ANOMALY DETECTOR
+# MONEY-SHIELD PYTHON RISK ENGINE - STATISTICAL & BEHAVIORAL ANOMALY DETECTOR
 # ============================================================================
 
 import math

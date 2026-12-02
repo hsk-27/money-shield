@@ -1,12 +1,12 @@
-package com.monerosheild.controller;
+package com.moneyshield.controller;
 
-import com.monerosheild.algorithm.MoneyMuleGraphDetector;
-import com.monerosheild.model.Account;
-import com.monerosheild.model.Transaction;
-import com.monerosheild.repository.AccountRepository;
-import com.monerosheild.repository.DatabaseConnection;
-import com.monerosheild.repository.TransactionRepository;
-import com.monerosheild.service.TransactionService;
+import com.moneyshield.algorithm.MoneyMuleGraphDetector;
+import com.moneyshield.model.Account;
+import com.moneyshield.model.Transaction;
+import com.moneyshield.repository.AccountRepository;
+import com.moneyshield.repository.DatabaseConnection;
+import com.moneyshield.repository.TransactionRepository;
+import com.moneyshield.service.TransactionService;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import org.json.JSONArray;
@@ -86,7 +86,7 @@ public class TransactionController implements HttpHandler {
     private void handleStatus(HttpExchange exchange) throws IOException {
         JSONObject res = new JSONObject();
         res.put("status", "ACTIVE");
-        res.put("engine", "Monero-Sheild High-Throughput Risk Engine");
+        res.put("engine", "Money-Shield High-Throughput Risk Engine");
         res.put("javaVersion", System.getProperty("java.version"));
         res.put("activeGraphNodes", graphDetector.getSnapshot().size());
         sendJsonResponse(exchange, 200, res);

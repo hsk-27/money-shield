@@ -1,10 +1,10 @@
 ﻿# ============================================================================
-# MONERO-SHEILD 1-CLICK LAUNCH SCRIPT (POWERSHELL)
+# MONEY-SHIELD 1-CLICK LAUNCH SCRIPT (POWERSHELL)
 # Starts Python Risk Microservice (:5050) & Java 23 Backend (:8080)
 # ============================================================================
 
 Write-Host "============================================================================" -ForegroundColor Cyan
-Write-Host "   STARTING MONERO-SHEILD INTELLIGENT FRAUD ENGINE" -ForegroundColor Green
+Write-Host "   STARTING MONEY-SHIELD INTELLIGENT FRAUD ENGINE" -ForegroundColor Green
 Write-Host "============================================================================" -ForegroundColor Cyan
 
 $CurrentDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -30,7 +30,7 @@ Start-Process "http://localhost:8080"
 # 4. Start Java 23 Backend
 Write-Host "`n[3/3] Starting Java 23 Backend Server..." -ForegroundColor Yellow
 Push-Location "$CurrentDir\java-backend"
-mvn exec:java -Dexec.mainClass="com.monerosheild.MoneroSheildApplication"
+mvn exec:java -Dexec.mainClass="com.moneyshield.MoneyShieldApplication"
 Pop-Location
 
 # Cleanup on exit

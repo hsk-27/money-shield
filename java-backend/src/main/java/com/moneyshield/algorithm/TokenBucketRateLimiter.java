@@ -1,4 +1,4 @@
-package com.monerosheild.algorithm;
+package com.moneyshield.algorithm;
 
 import java.util.concurrent.ConcurrentHashMap;
 

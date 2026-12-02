@@ -1,5 +1,5 @@
 # ============================================================================
-# MONERO-SHEILD PYTHON RISK ENGINE - MICROSERVICE SERVER
+# MONEY-SHIELD PYTHON RISK ENGINE - MICROSERVICE SERVER
 # Standard library HTTP microservice on port 5050 (Zero external pip packages)
 # ============================================================================
 
@@ -28,7 +28,7 @@ class RiskRequestHandler(BaseHTTPRequestHandler):
             self._set_headers(200)
             response = {
                 "status": "HEALTHY",
-                "service": "Monero-Sheild Python Risk & Anomaly Engine",
+                "service": "Money-Shield Python Risk & Anomaly Engine",
                 "version": "1.2.0",
                 "port": PORT
             }
@@ -62,7 +62,7 @@ def run(server_class=HTTPServer, handler_class=RiskRequestHandler):
     server_address = ('', PORT)
     httpd = server_class(server_address, handler_class)
     print(f"=========================================================")
-    print(f"  Monero-Sheild Python AI Risk Engine running on http://localhost:{PORT}")
+    print(f"  Money-Shield Python AI Risk Engine running on http://localhost:{PORT}")
     print(f"  Health: http://localhost:{PORT}/health")
     print(f"=========================================================")
     try:

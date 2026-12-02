@@ -1,6 +1,6 @@
-package com.monerosheild.service;
+package com.moneyshield.service;
 
-import com.monerosheild.model.RiskScoreResult;
+import com.moneyshield.model.RiskScoreResult;
 import org.json.JSONArray;
 import org.json.JSONObject;
 

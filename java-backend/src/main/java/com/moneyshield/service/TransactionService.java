@@ -1,12 +1,12 @@
-package com.monerosheild.service;
+package com.moneyshield.service;
 
-import com.monerosheild.algorithm.MoneyMuleGraphDetector;
-import com.monerosheild.algorithm.TokenBucketRateLimiter;
-import com.monerosheild.model.Account;
-import com.monerosheild.model.RiskScoreResult;
-import com.monerosheild.model.Transaction;
-import com.monerosheild.repository.AccountRepository;
-import com.monerosheild.repository.TransactionRepository;
+import com.moneyshield.algorithm.MoneyMuleGraphDetector;
+import com.moneyshield.algorithm.TokenBucketRateLimiter;
+import com.moneyshield.model.Account;
+import com.moneyshield.model.RiskScoreResult;
+import com.moneyshield.model.Transaction;
+import com.moneyshield.repository.AccountRepository;
+import com.moneyshield.repository.TransactionRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

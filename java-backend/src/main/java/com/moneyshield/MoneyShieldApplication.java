@@ -1,26 +1,26 @@
-package com.monerosheild;
+package com.moneyshield;
 
-import com.monerosheild.algorithm.MoneyMuleGraphDetector;
-import com.monerosheild.algorithm.TokenBucketRateLimiter;
-import com.monerosheild.controller.TransactionController;
-import com.monerosheild.repository.AccountRepository;
-import com.monerosheild.repository.DatabaseConnection;
-import com.monerosheild.repository.TransactionRepository;
-import com.monerosheild.service.PythonBridgeClient;
-import com.monerosheild.service.TransactionService;
+import com.moneyshield.algorithm.MoneyMuleGraphDetector;
+import com.moneyshield.algorithm.TokenBucketRateLimiter;
+import com.moneyshield.controller.TransactionController;
+import com.moneyshield.repository.AccountRepository;
+import com.moneyshield.repository.DatabaseConnection;
+import com.moneyshield.repository.TransactionRepository;
+import com.moneyshield.service.PythonBridgeClient;
+import com.moneyshield.service.TransactionService;
 import com.sun.net.httpserver.HttpServer;
 
 import java.net.InetSocketAddress;
 import java.util.concurrent.Executors;
 
-public class MoneroSheildApplication {
+public class MoneyShieldApplication {
 
     private static final int PORT = 8080;
     private static final String PYTHON_SERVICE_URL = "http://localhost:5050";
 
     public static void main(String[] args) {
         System.out.println("============================================================================");
-        System.out.println("   MONERO-SHEILD : INTELLIGENT TRANSACTION & FRAUD ENGINE (JAVA 23 BACKEND)");
+        System.out.println("   MONEY-SHIELD : INTELLIGENT TRANSACTION & FRAUD ENGINE (JAVA 23 BACKEND)");
         System.out.println("============================================================================");
 
         try {

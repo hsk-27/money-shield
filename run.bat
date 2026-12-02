@@ -1,7 +1,7 @@
 @echo off
-title Monero-Sheild Transaction & Fraud Engine
+title Money-Shield Transaction & Fraud Engine
 echo ============================================================================
-echo   STARTING MONERO-SHEILD INTELLIGENT FRAUD ENGINE
+echo   STARTING MONEY-SHIELD INTELLIGENT FRAUD ENGINE
 echo ============================================================================
 
 REM 1. Start Python engine in background
@@ -15,5 +15,5 @@ start http://localhost:8080
 REM 3. Run Java backend
 echo [2/3] Launching Java 23 Backend on port 8080...
 cd java-backend
-mvn exec:java -Dexec.mainClass="com.monerosheild.MoneroSheildApplication"
+mvn exec:java -Dexec.mainClass="com.moneyshield.MoneyShieldApplication"
 pause

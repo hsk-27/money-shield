@@ -1,6 +1,6 @@
-package com.monerosheild.repository;
+package com.moneyshield.repository;
 
-import com.monerosheild.model.Transaction;
+import com.moneyshield.model.Transaction;
 
 import java.math.BigDecimal;
 import java.sql.*;

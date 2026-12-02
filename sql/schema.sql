@@ -1,5 +1,5 @@
 -- ============================================================================
--- MONERO-SHEILD SQL SCHEMA - RELATIONAL TRANSACTION & FRAUD LEDGER
+-- MONEY-SHIELD SQL SCHEMA - RELATIONAL TRANSACTION & FRAUD LEDGER
 -- Compatible with H2 2.2+, PostgreSQL & standard ANSI SQL
 -- ============================================================================
 

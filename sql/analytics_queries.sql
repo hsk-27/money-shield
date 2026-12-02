@@ -1,5 +1,5 @@
 -- ============================================================================
--- MONERO-SHEILD ADVANCED ANALYTICAL SQL QUERIES
+-- MONEY-SHIELD ADVANCED ANALYTICAL SQL QUERIES
 -- High-signal SQL queries demonstrating window functions, CTEs & risk aggregates
 -- ============================================================================
 
