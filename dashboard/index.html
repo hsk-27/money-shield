@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monero-Sheild // High-Throughput Transaction &amp; Fraud Intelligence Engine</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #07090e;
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+    }
+    .glass-card-glow {
+      box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.15);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .badge-approved { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-blocked { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+    .badge-flagged { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07090e; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+  </style>
+</head>
+
+<body class="p-4 sm:p-6 lg:p-8">
+  <div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- TOP HEADER -->
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-indigo-950 text-indigo-400 border border-indigo-500/30">
+            MONERO-SHEILD DISTRIBUTED ARCHITECTURE
+          </span>
+          <span class="text-xs text-slate-500 font-mono">v1.0.0</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
+          <span>Intelligent Transaction &amp; Fraud Risk Engine</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+          Java 23 Virtual Threads + Python AI Anomaly Microservice + Embedded ACID SQL Ledger + Token Bucket &amp; Graph Cycle Algorithms
+        </p>
+      </div>
+
+      <!-- System Health Tickers -->
+      <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
+          <span class="status-dot bg-emerald-400 animate-pulse"></span>
+          <span class="text-slate-300">Java Backend:</span>
+          <span class="text-emerald-400 font-bold">:8080</span>
+        </div>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
+          <span class="status-dot bg-cyan-400 animate-pulse"></span>
+          <span class="text-slate-300">Python AI:</span>
+          <span class="text-cyan-400 font-bold">:5050</span>
+        </div>
+        <button onclick="resetData()" class="px-3 py-1.5 rounded-lg bg-rose-950/40 text-rose-300 border border-rose-500/30 hover:bg-rose-900/50 transition-colors text-xs flex items-center gap-1.5">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset Ledger</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- METRICS OVERVIEW -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="glass-card p-4">
+        <span class="text-xs text-slate-400 font-mono uppercase">Total Processed</span>
+        <div id="statTotalTx" class="text-2xl font-bold font-mono text-white mt-1">0</div>
+        <span class="text-[11px] text-slate-500">ACID ledger records</span>
+      </div>
+      <div class="glass-card p-4">
+        <span class="text-xs text-slate-400 font-mono uppercase">Settled Volume</span>
+        <div id="statSettledVol" class="text-2xl font-bold font-mono text-emerald-400 mt-1">$0.00</div>
+        <span class="text-[11px] text-slate-500">Approved transfers</span>
+      </div>
+      <div class="glass-card p-4">
+        <span class="text-xs text-slate-400 font-mono uppercase">Fraud Intercepted</span>
+        <div id="statBlockedFraud" class="text-2xl font-bold font-mono text-rose-400 mt-1">0</div>
+        <span class="text-[11px] text-slate-500">Graph cycles &amp; ML outliers</span>
+      </div>
+      <div class="glass-card p-4">
+        <span class="text-xs text-slate-400 font-mono uppercase">Rate Limits Enforced</span>
+        <div id="statRateLimits" class="text-2xl font-bold font-mono text-amber-400 mt-1">0</div>
+        <span class="text-[11px] text-slate-500">Token bucket triggers</span>
+      </div>
+    </div>
+
+    <!-- ONE-CLICK ATTACK & SIMULATION BENCH -->
+    <div class="glass-card p-5 glass-card-glow">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-indigo-300 font-mono flex items-center gap-2">
+          <i data-lucide="zap" class="w-4 h-4 text-indigo-400"></i>
+          <span>Real-World Attack &amp; Flow Simulator</span>
+        </h2>
+        <span class="text-xs text-slate-500 font-mono">1-Click Live Test Scenarios</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Scenario 1: Normal Legitimate Payment -->
+        <button onclick="runScenario1()" class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 text-left transition-all group">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-white group-hover:text-emerald-400">01. Standard Payment</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/20">APPROVE</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">$45.00 Alice ➔ Apex Cloud Tech.</p>
+          <span class="text-[11px] text-emerald-400/80 font-mono mt-2 block">✓ Clean behavioral profile</span>
+        </button>
+
+        <!-- Scenario 2: Card Testing Rate-Limit Burst -->
+        <button onclick="runScenario2()" class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 text-left transition-all group">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-white group-hover:text-amber-400">02. Velocity Burst (8x)</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/20">HTTP 429</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">Fires 8 rapid payments in 150ms.</p>
+          <span class="text-[11px] text-amber-400/80 font-mono mt-2 block">⚡ Token Bucket Algorithm</span>
+        </button>
+
+        <!-- Scenario 3: Money Mule Laundering Cycle -->
+        <button onclick="runScenario3()" class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-rose-500/50 text-left transition-all group">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-white group-hover:text-rose-400">03. Money Mule Ring</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/20">HTTP 403</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">Circular flow: MULE-901 ➔ 902 ➔ 903 ➔ 901.</p>
+          <span class="text-[11px] text-rose-400/80 font-mono mt-2 block">🕸️ Graph 3-Color DFS Cycle</span>
+        </button>
+
+        <!-- Scenario 4: Statistical Outlier ML Anomaly -->
+        <button onclick="runScenario4()" class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/50 text-left transition-all group">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-white group-hover:text-cyan-400">04. ML Anomaly Outlier</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/20">HTTP 403</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">$88,000 + Foreign IP spoofing.</p>
+          <span class="text-[11px] text-cyan-400/80 font-mono mt-2 block">🧠 Python Z-Score Model</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN TWO COLUMN WORKBENCH: GRAPH CANVAS + DISPATCH FORM -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Interactive Financial Flow Graph Canvas -->
+      <div class="lg:col-span-2 glass-card p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-white font-mono flex items-center gap-2">
+              <i data-lucide="network" class="w-4 h-4 text-cyan-400"></i>
+              <span>Live Account Relationship &amp; Cycle Topology</span>
+            </h3>
+            <span class="text-[11px] font-mono text-slate-400">Real-Time Canvas Visualization</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-4">
+            Green/Blue nodes represent verified personal and merchant entities. Red nodes signify suspicious shell corporations with circular flow detection.
+          </p>
+        </div>
+
+        <div class="relative w-full h-80 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+          <canvas id="graphCanvas" class="w-full h-full"></canvas>
+          <div id="cycleBanner" class="hidden absolute top-3 left-3 right-3 p-2.5 rounded-lg bg-rose-950/90 border border-rose-500 text-rose-200 text-xs font-mono flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+            <span id="cycleBannerText">MONEY MULE CYCLE DETECTED!</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between text-[11px] font-mono text-slate-400 pt-3 border-t border-slate-800/80 mt-3">
+          <span>● Blue: Personal Accounts</span>
+          <span>● Purple: Merchants</span>
+          <span>● Amber: High Risk Shells</span>
+          <span>● Red: Active Laundering Cycle</span>
+        </div>
+      </div>
+
+      <!-- Custom Transaction Dispatch Form -->
+      <div class="glass-card p-5">
+        <h3 class="text-sm font-bold text-white font-mono mb-4 flex items-center gap-2">
+          <i data-lucide="send" class="w-4 h-4 text-indigo-400"></i>
+          <span>Manual Transaction Dispatch</span>
+        </h3>
+
+        <form id="txForm" class="space-y-3.5 text-xs" onsubmit="handleManualTx(event)">
+          <div>
+            <label class="block text-slate-400 font-mono mb-1">Sender Account</label>
+            <select id="senderSelect" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white font-mono focus:outline-none focus:border-indigo-500"></select>
+          </div>
+
+          <div>
+            <label class="block text-slate-400 font-mono mb-1">Recipient Account</label>
+            <select id="recipientSelect" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white font-mono focus:outline-none focus:border-indigo-500"></select>
+          </div>
+
+          <div>
+            <label class="block text-slate-400 font-mono mb-1">Amount ($ USD)</label>
+            <input type="number" id="txAmount" required min="1" step="0.01" value="125.00" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white font-mono focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div class="pt-1">
+            <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+              <input type="checkbox" id="ipAnomalyCheckbox" class="rounded bg-slate-900 border-slate-700 text-indigo-600 focus:ring-0" />
+              <span>Simulate Foreign IP / Geolocation Mismatch</span>
+            </label>
+          </div>
+
+          <button type="submit" id="btnSubmit" class="w-full py-2.5 rounded-lg bg-gradient-to-r from-indigo-600 to-cyan-500 hover:brightness-110 text-white font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20">
+            <span>Process Transaction</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Dynamic Result Card -->
+        <div id="txResultBox" class="hidden mt-4 p-3 rounded-lg border text-xs font-mono space-y-1">
+          <div class="font-bold text-sm" id="resStatus">STATUS</div>
+          <div class="text-slate-300" id="resReason">Reason</div>
+          <div class="text-slate-400 text-[11px]" id="resRisk">Risk Score: 0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOWER SECTION: RECENT TRANSACTIONS + FRAUD AUDIT LEDGER -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      
+      <!-- Recent ACID Transactions Table -->
+      <div class="glass-card p-5">
+        <h3 class="text-sm font-bold text-white font-mono mb-3 flex items-center justify-between">
+          <span class="flex items-center gap-2">
+            <i data-lucide="table" class="w-4 h-4 text-emerald-400"></i>
+            <span>Recent Transactions (SQL Ledger)</span>
+          </span>
+          <button onclick="loadTransactions()" class="text-slate-400 hover:text-white"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></button>
+        </h3>
+        <div class="max-h-72 overflow-y-auto">
+          <table class="w-full text-left text-xs font-mono">
+            <thead class="text-slate-500 border-b border-slate-800 text-[11px] sticky top-0 bg-[#0c1322]">
+              <tr>
+                <th class="py-2">TX ID</th>
+                <th>FROM ➔ TO</th>
+                <th>AMOUNT</th>
+                <th>STATUS</th>
+                <th>RISK</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody" class="divide-y divide-slate-800/60 text-slate-300">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Fraud Compliance Audit Ledger -->
+      <div class="glass-card p-5">
+        <h3 class="text-sm font-bold text-white font-mono mb-3 flex items-center justify-between">
+          <span class="flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400"></i>
+            <span>Fraud Audit Ledger (Compliance Trail)</span>
+          </span>
+          <button onclick="loadAuditLogs()" class="text-slate-400 hover:text-white"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></button>
+        </h3>
+        <div id="auditLogList" class="max-h-72 overflow-y-auto space-y-2 text-xs font-mono">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DASHBOARD CONTROLLER SCRIPT -->
+  <script>
+    const API_BASE = "http://localhost:8080";
+    let accountsData = [];
+    let highlightedCycle = [];
+
+    async function init() {
+      if (window.lucide) window.lucide.createIcons();
+      await loadAccounts();
+      await loadTransactions();
+      await loadAuditLogs();
+      await loadGraph();
+      setInterval(loadTransactions, 5000);
+      setInterval(loadAuditLogs, 5000);
+    }
+
+    async function loadAccounts() {
+      try {
+        const res = await fetch(`${API_BASE}/api/accounts`);
+        const data = await res.json();
+        accountsData = data.accounts || [];
+
+        const senderSel = document.getElementById('senderSelect');
+        const recipSel = document.getElementById('recipientSelect');
+        senderSel.innerHTML = '';
+        recipSel.innerHTML = '';
+
+        accountsData.forEach((a, i) => {
+          const opt1 = new Option(`${a.accountId} (${a.ownerName}) - $${a.balance}`, a.accountId);
+          const opt2 = new Option(`${a.accountId} (${a.ownerName})`, a.accountId);
+          senderSel.add(opt1);
+          recipSel.add(opt2);
+        });
+
+        if (recipSel.options.length > 2) recipSel.selectedIndex = 2;
+      } catch (e) {
+        console.warn("API connect error:", e);
+      }
+    }
+
+    async function loadTransactions() {
+      try {
+        const res = await fetch(`${API_BASE}/api/transactions`);
+        const data = await res.json();
+        const txs = data.transactions || [];
+
+        document.getElementById('statTotalTx').textContent = txs.length;
+        
+        let settledVol = 0;
+        let blockedCount = 0;
+        let rateLimitCount = 0;
+
+        const tbody = document.getElementById('txTableBody');
+        tbody.innerHTML = txs.map(t => {
+          if (t.status === 'APPROVED' || t.status === 'FLAGGED') settledVol += parseFloat(t.amount);
+          if (t.status === 'BLOCKED') blockedCount++;
+          if (t.decision === 'REJECT_RATE_LIMIT') rateLimitCount++;
+
+          const badgeClass = t.status === 'APPROVED' ? 'badge-approved' : (t.status === 'BLOCKED' ? 'badge-blocked' : 'badge-flagged');
+
+          return `
+            <tr class="hover:bg-slate-900/40">
+              <td class="py-2.5 text-slate-400 font-bold">${t.txId}</td>
+              <td>${t.senderId} ➔ ${t.recipientId}</td>
+              <td class="text-white font-semibold">$${parseFloat(t.amount).toFixed(2)}</td>
+              <td><span class="px-2 py-0.5 rounded text-[10px] ${badgeClass}">${t.status}</span></td>
+              <td class="text-cyan-400">${t.riskScore.toFixed(2)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        document.getElementById('statSettledVol').textContent = `$${settledVol.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+        document.getElementById('statBlockedFraud').textContent = blockedCount;
+        document.getElementById('statRateLimits').textContent = rateLimitCount;
+      } catch (e) {
+        console.warn("Tx load failed:", e);
+      }
+    }
+
+    async function loadAuditLogs() {
+      try {
+        const res = await fetch(`${API_BASE}/api/audit`);
+        const data = await res.json();
+        const logs = data.auditLogs || [];
+
+        const list = document.getElementById('auditLogList');
+        if (logs.length === 0) {
+          list.innerHTML = `<div class="text-slate-500 text-center py-6">No security alerts recorded. System clean.</div>`;
+          return;
+        }
+
+        list.innerHTML = logs.map(l => `
+          <div class="p-2.5 rounded-lg bg-slate-900/80 border ${l.severity === 'CRITICAL' ? 'border-rose-500/40 bg-rose-950/20' : 'border-amber-500/30'}">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="font-bold ${l.severity === 'CRITICAL' ? 'text-rose-400' : 'text-amber-400'}">[${l.ruleCode}]</span>
+              <span class="text-slate-500">${l.timestamp}</span>
+            </div>
+            <div class="text-slate-300 text-xs">${l.details}</div>
+          </div>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function loadGraph() {
+      try {
+        const res = await fetch(`${API_BASE}/api/graph`);
+        const data = await res.json();
+        renderGraphCanvas(data.nodes || [], data.edges || []);
+      } catch (e) {}
+    }
+
+    function renderGraphCanvas(nodes, edges) {
+      const canvas = document.getElementById('graphCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.parentElement.clientWidth;
+      const h = canvas.height = canvas.parentElement.clientHeight;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Node coordinates in circular ring
+      const nodePos = {};
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = Math.min(w, h) * 0.38;
+
+      nodes.forEach((n, i) => {
+        const angle = (i / nodes.length) * Math.PI * 2 - Math.PI / 2;
+        nodePos[n.id] = {
+          x: cx + Math.cos(angle) * r,
+          y: cy + Math.sin(angle) * r,
+          data: n
+        };
+      });
+
+      // Draw Edges
+      edges.forEach(e => {
+        const p1 = nodePos[e.from];
+        const p2 = nodePos[e.to];
+        if (!p1 || !p2) return;
+
+        const isCycleEdge = highlightedCycle.includes(e.from) && highlightedCycle.includes(e.to);
+
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = isCycleEdge ? '#f43f5e' : 'rgba(99, 102, 241, 0.4)';
+        ctx.lineWidth = isCycleEdge ? 3 : 1.5;
+        if (isCycleEdge) {
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = '#f43f5e';
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Draw arrow
+        const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        const arrowDist = 18;
+        const ax = p2.x - Math.cos(angle) * arrowDist;
+        const ay = p2.y - Math.sin(angle) * arrowDist;
+
+        ctx.beginPath();
+        ctx.arc(ax, ay, isCycleEdge ? 4 : 3, 0, Math.PI * 2);
+        ctx.fillStyle = isCycleEdge ? '#f43f5e' : '#38bdf8';
+        ctx.fill();
+      });
+
+      // Draw Nodes
+      nodes.forEach(n => {
+        const p = nodePos[n.id];
+        if (!p) return;
+
+        const isCycleNode = highlightedCycle.includes(n.id);
+        const isShell = n.id.startsWith('MULE');
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, isCycleNode ? 14 : 11, 0, Math.PI * 2);
+        ctx.fillStyle = isCycleNode ? '#f43f5e' : (isShell ? '#f59e0b' : '#6366f1');
+        if (isCycleNode) {
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = '#f43f5e';
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Border
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Node ID label
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = isCycleNode ? '#fca5a5' : '#cbd5e1';
+        ctx.textAlign = 'center';
+        ctx.fillText(n.id, p.x, p.y - 16);
+      });
+    }
+
+    // Submit API Helper
+    async function submitTx(senderId, recipientId, amount, ipAnomaly = false) {
+      const res = await fetch(`${API_BASE}/api/transactions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ senderId, recipientId, amount, ipAnomaly })
+      });
+      const data = await res.json();
+      await loadAccounts();
+      await loadTransactions();
+      await loadAuditLogs();
+      await loadGraph();
+      return { status: res.status, data };
+    }
+
+    // Scenario 1: Clean Normal Purchase
+    async function runScenario1() {
+      const { status, data } = await submitTx("ACC-1001", "ACC-1003", 45.00);
+      displayResult(data);
+    }
+
+    // Scenario 2: Burst Attack (Rate Limit Trigger)
+    async function runScenario2() {
+      for (let i = 0; i < 7; i++) {
+        submitTx("ACC-1002", "ACC-1004", 12.00);
+      }
+      setTimeout(async () => {
+        const { status, data } = await submitTx("ACC-1002", "ACC-1004", 12.00);
+        displayResult(data);
+      }, 100);
+    }
+
+    // Scenario 3: Money Mule Laundering Cycle
+    async function runScenario3() {
+      // Step 1: 901 -> 902
+      await submitTx("MULE-901", "MULE-902", 4000.00);
+      // Step 2: 902 -> 903
+      await submitTx("MULE-902", "MULE-903", 3900.00);
+      // Step 3: 903 -> 901 (CYCLE!)
+      const { status, data } = await submitTx("MULE-903", "MULE-901", 3800.00);
+
+      if (data.cyclePath) {
+        highlightedCycle = data.cyclePath;
+        const banner = document.getElementById('cycleBanner');
+        const text = document.getElementById('cycleBannerText');
+        text.textContent = `RING DETECTED: ${data.cyclePath.join(' ➔ ')}`;
+        banner.classList.remove('hidden');
+        await loadGraph();
+      }
+      displayResult(data);
+    }
+
+    // Scenario 4: Statistical ML Outlier
+    async function runScenario4() {
+      const { status, data } = await submitTx("ACC-1005", "ACC-1003", 88500.00, true);
+      displayResult(data);
+    }
+
+    async function handleManualTx(e) {
+      e.preventDefault();
+      const sender = document.getElementById('senderSelect').value;
+      const recip = document.getElementById('recipientSelect').value;
+      const amount = parseFloat(document.getElementById('txAmount').value);
+      const ipFlag = document.getElementById('ipAnomalyCheckbox').checked;
+
+      const { status, data } = await submitTx(sender, recip, amount, ipFlag);
+      displayResult(data);
+    }
+
+    function displayResult(data) {
+      const box = document.getElementById('txResultBox');
+      const statusEl = document.getElementById('resStatus');
+      const reasonEl = document.getElementById('resReason');
+      const riskEl = document.getElementById('resRisk');
+
+      box.classList.remove('hidden', 'border-emerald-500/40', 'border-rose-500/40', 'border-amber-500/40');
+
+      if (data.status === 'APPROVED') {
+        box.classList.add('border-emerald-500/40', 'bg-emerald-950/20');
+        statusEl.className = 'font-bold text-sm text-emerald-400';
+      } else if (data.status === 'BLOCKED') {
+        box.classList.add('border-rose-500/40', 'bg-rose-950/20');
+        statusEl.className = 'font-bold text-sm text-rose-400';
+      } else {
+        box.classList.add('border-amber-500/40', 'bg-amber-950/20');
+        statusEl.className = 'font-bold text-sm text-amber-400';
+      }
+
+      statusEl.textContent = `${data.status} [${data.decision || 'N/A'}]`;
+      reasonEl.textContent = data.reason || 'Processed';
+      riskEl.textContent = `Risk Score: ${(data.riskScore || 0).toFixed(4)} • Factors: ${(data.factors || []).join(', ')}`;
+    }
+
+    async function resetData() {
+      await fetch(`${API_BASE}/api/reset`, { method: 'POST' });
+      highlightedCycle = [];
+      document.getElementById('cycleBanner').classList.add('hidden');
+      document.getElementById('txResultBox').classList.add('hidden');
+      await init();
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>

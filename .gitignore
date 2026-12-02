@@ -1,0 +1,29 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.iml
+
+# Java / Maven
+target/
+java-backend/target/
+*.class
+*.jar
+*.war
+
+# Database files & logs
+java-backend/data/
+*.mv.db
+*.trace.db
+*.log
+
+# Python
+__pycache__/
+python-risk-engine/__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
